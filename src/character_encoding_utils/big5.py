@@ -116,8 +116,7 @@ def query_code(c: str) -> int:
         raise Big5Exception(f"{ascii(c)} is not a 'big5' character") from e
     if len(bs) == 1:
         raise Big5Exception(f'{ascii(c)} is an ASCII character')
-    code = int(f'{bs[0]:02x}{bs[1]:02x}', 16)
-    return code
+    return int.from_bytes(bs, 'big')
 
 
 def query_chr(code: int) -> str:
