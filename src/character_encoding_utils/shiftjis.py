@@ -16,7 +16,7 @@ class ShiftJISEncodeError(ShiftJISException):
         self.reason = reason
 
     def __str__(self) -> str:
-        return f"'shift-jis' codec can't encode character '\\u{ord(self.obj):x}' in position {self.position}: {self.reason}"
+        return f"'shift-jis' codec can't encode character {ascii(self.obj)} in position {self.position}: {self.reason}"
 
 
 class ShiftJISDecodeError(ShiftJISException):

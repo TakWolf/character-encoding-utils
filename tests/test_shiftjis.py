@@ -22,14 +22,14 @@ def test_codec() -> None:
     assert info.value.position == 5
     assert info.value.reason == 'incomplete multibyte sequence'
 
-    with pytest.raises(ShiftJISEncodeError, match=re.escape("'shift-jis' codec can't encode character '\\u5c' in position 0: in 'shift-jis' the character '\\' is replaced with '¥'")) as info:
+    with pytest.raises(ShiftJISEncodeError, match=re.escape("'shift-jis' codec can't encode character '\\\\' in position 0: in 'shift-jis' the character '\\' is replaced with '¥'")) as info:
         shiftjis.encode('\\')
     assert info.value.obj == '\\'
     assert info.value.position == 0
     assert '\\' in info.value.reason
     assert '¥' in info.value.reason
 
-    with pytest.raises(ShiftJISEncodeError, match=re.escape("'shift-jis' codec can't encode character '\\u7e' in position 0: in 'shift-jis' the character '~' is replaced with '‾'")) as info:
+    with pytest.raises(ShiftJISEncodeError, match=re.escape("'shift-jis' codec can't encode character '~' in position 0: in 'shift-jis' the character '~' is replaced with '‾'")) as info:
         shiftjis.encode('~')
     assert info.value.obj == '~'
     assert info.value.position == 0

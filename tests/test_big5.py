@@ -75,7 +75,7 @@ def test_query_code() -> None:
     with pytest.raises(Big5Exception, match=re.escape('must be one character')):
         big5.query_code('abc')
 
-    with pytest.raises(Big5Exception, match=re.escape("'\\u64' is a ascii character")):
+    with pytest.raises(Big5Exception, match=re.escape("'d' is an ASCII character")):
         big5.query_code('d')
 
     with pytest.raises(Big5Exception, match=re.escape("'\\uac00' is not a 'big5' character")) as info:

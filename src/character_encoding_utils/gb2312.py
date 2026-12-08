@@ -17,7 +17,7 @@ class GB2312EncodeError(GB2312Exception):
         self.reason = reason
 
     def __str__(self) -> str:
-        return f"'gb2312' codec can't encode character '\\u{ord(self.obj):x}' in position {self.position}: {self.reason}"
+        return f"'gb2312' codec can't encode character {ascii(self.obj)} in position {self.position}: {self.reason}"
 
 
 class GB2312DecodeError(GB2312Exception):
@@ -76,9 +76,9 @@ def query_coord(c: str) -> tuple[int, int]:
     try:
         bs = encode(c)
     except GB2312EncodeError as e:
-        raise GB2312Exception(f"'\\u{ord(c):x}' is not a 'gb2312' character") from e
+        raise GB2312Exception(f"{ascii(c)} is not a 'gb2312' character") from e
     if len(bs) == 1:
-        raise GB2312Exception(f"'\\u{ord(c):x}' is a ascii character")
+        raise GB2312Exception(f'{ascii(c)} is an ASCII character')
     row = bs[0] - _EUC_OFFSET
     col = bs[1] - _EUC_OFFSET
     return row, col

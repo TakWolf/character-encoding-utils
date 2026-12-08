@@ -10,7 +10,7 @@ def test_codec() -> None:
     assert ksx1001.encode('abc가쳰') == 'abc가쳰'.encode('ksx1001')
     assert ksx1001.decode(b'abc\xb0\xa1\xc3\xc8') == b'abc\xb0\xa1\xc3\xc8'.decode('ksx1001')
 
-    with pytest.raises(KSX1001EncodeError, match=re.escape("'ksx1001' codec can't encode character '\\u1f608' in position 3: illegal multibyte sequence")) as info:
+    with pytest.raises(KSX1001EncodeError, match=re.escape("'ksx1001' codec can't encode character '\\U0001f608' in position 3: illegal multibyte sequence")) as info:
         ksx1001.encode('abc😈')
     assert info.value.obj == '😈'
     assert info.value.position == 3
@@ -40,10 +40,10 @@ def test_query_coord() -> None:
     with pytest.raises(KSX1001Exception, match=re.escape('must be one character')):
         ksx1001.query_coord('abc')
 
-    with pytest.raises(KSX1001Exception, match=re.escape("'\\u64' is a ascii character")):
+    with pytest.raises(KSX1001Exception, match=re.escape("'d' is an ASCII character")):
         ksx1001.query_coord('d')
 
-    with pytest.raises(KSX1001Exception, match=re.escape("'\\u1f608' is not a 'ksx1001' character")) as info:
+    with pytest.raises(KSX1001Exception, match=re.escape("'\\U0001f608' is not a 'ksx1001' character")) as info:
         ksx1001.query_coord('😈')
     assert isinstance(info.value.__cause__, KSX1001EncodeError)
 

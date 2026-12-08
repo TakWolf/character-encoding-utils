@@ -32,7 +32,7 @@ def test_query_coord() -> None:
     with pytest.raises(GB2312Exception, match=re.escape('must be one character')):
         gb2312.query_coord('abc')
 
-    with pytest.raises(GB2312Exception, match=re.escape("'\\u64' is a ascii character")):
+    with pytest.raises(GB2312Exception, match=re.escape("'d' is an ASCII character")):
         gb2312.query_coord('d')
 
     with pytest.raises(GB2312Exception, match=re.escape("'\\uac00' is not a 'gb2312' character")) as info:

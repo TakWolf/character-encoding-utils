@@ -14,7 +14,7 @@ class Big5EncodeError(Big5Exception):
         self.reason = reason
 
     def __str__(self) -> str:
-        return f"'big5' codec can't encode character '\\u{ord(self.obj):x}' in position {self.position}: {self.reason}"
+        return f"'big5' codec can't encode character {ascii(self.obj)} in position {self.position}: {self.reason}"
 
 
 class Big5DecodeError(Big5Exception):
@@ -116,9 +116,9 @@ def query_code(c: str) -> int:
     try:
         bs = encode(c)
     except Big5EncodeError as e:
-        raise Big5Exception(f"'\\u{ord(c):x}' is not a 'big5' character") from e
+        raise Big5Exception(f"{ascii(c)} is not a 'big5' character") from e
     if len(bs) == 1:
-        raise Big5Exception(f"'\\u{ord(c):x}' is a ascii character")
+        raise Big5Exception(f'{ascii(c)} is an ASCII character')
     code = int(f'{bs[0]:02x}{bs[1]:02x}', 16)
     return code
 
