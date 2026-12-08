@@ -109,6 +109,9 @@ def test_query_category() -> None:
     assert big5.query_category('A') is None
     assert big5.query_category('가') is None
 
+    with pytest.raises(ValueError, match='^must be one character$'):
+        big5.query_category('AB')
+
 
 def test_alphabet() -> None:
     alphabet = big5.get_alphabet_other()

@@ -98,6 +98,8 @@ def get_categories() -> list[str]:
 
 
 def query_category(c: str) -> str | None:
+    if len(c) != 1:
+        raise ValueError('must be one character')
     try:
         row = query_coord(c)[0]
     except GB2312Exception:

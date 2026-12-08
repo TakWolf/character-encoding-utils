@@ -54,6 +54,9 @@ def test_query_category() -> None:
     assert shiftjis.query_category('辻') == 'double-byte-kanji'
     assert shiftjis.query_category('가') is None
 
+    with pytest.raises(ValueError, match='^must be one character$'):
+        shiftjis.query_category('AB')
+
 
 def test_alphabet() -> None:
     alphabet = shiftjis.get_alphabet_single_byte_ascii_control()

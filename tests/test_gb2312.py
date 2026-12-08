@@ -67,6 +67,9 @@ def test_query_category() -> None:
     assert gb2312.query_category('A') is None
     assert gb2312.query_category('가') is None
 
+    with pytest.raises(ValueError, match='^must be one character$'):
+        gb2312.query_category('AB')
+
 
 def test_alphabet() -> None:
     alphabet = gb2312.get_alphabet_other()

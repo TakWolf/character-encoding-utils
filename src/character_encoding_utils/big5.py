@@ -135,6 +135,8 @@ def get_categories() -> list[str]:
 
 
 def query_category(c: str) -> str | None:
+    if len(c) != 1:
+        raise ValueError('must be one character')
     try:
         code = query_code(c)
     except Big5Exception:

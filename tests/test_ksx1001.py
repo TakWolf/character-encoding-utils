@@ -75,6 +75,9 @@ def test_query_category() -> None:
     assert ksx1001.query_category('A') is None
     assert ksx1001.query_category('😈') is None
 
+    with pytest.raises(ValueError, match='^must be one character$'):
+        ksx1001.query_category('AB')
+
 
 def test_alphabet() -> None:
     alphabet = ksx1001.get_alphabet_other()
