@@ -105,7 +105,7 @@ def decode(bs: bytes | bytearray) -> str:
                 try:
                     cs.append(bc.decode('big5'))
                 except UnicodeDecodeError as e:
-                    raise Big5DecodeError(bc, passed, e.reason) from e
+                    raise Big5DecodeError(bytes(bc), passed, e.reason) from e
         passed += len(bc)
     return ''.join(cs)
 

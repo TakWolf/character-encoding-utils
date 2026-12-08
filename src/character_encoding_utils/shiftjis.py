@@ -76,7 +76,7 @@ def decode(bs: bytes | bytearray) -> str:
                 try:
                     cs.append(bc.decode('shift-jis'))
                 except UnicodeDecodeError as e:
-                    raise ShiftJISDecodeError(bc, passed, e.reason) from e
+                    raise ShiftJISDecodeError(bytes(bc), passed, e.reason) from e
         passed += len(bc)
     return ''.join(cs)
 

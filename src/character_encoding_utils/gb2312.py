@@ -65,7 +65,7 @@ def decode(bs: bytes | bytearray) -> str:
         try:
             cs.append(bc.decode('gb2312'))
         except UnicodeDecodeError as e:
-            raise GB2312DecodeError(bc, passed, e.reason) from e
+            raise GB2312DecodeError(bytes(bc), passed, e.reason) from e
         passed += len(bc)
     return ''.join(cs)
 

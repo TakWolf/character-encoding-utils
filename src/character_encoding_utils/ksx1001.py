@@ -79,7 +79,7 @@ def decode(bs: bytes | bytearray) -> str:
             try:
                 cs.append(bc.decode('euc_kr'))
             except UnicodeDecodeError as e:
-                raise KSX1001DecodeError(bc, passed, e.reason) from e
+                raise KSX1001DecodeError(bytes(bc), passed, e.reason) from e
         passed += len(bc)
     return ''.join(cs)
 
