@@ -100,6 +100,46 @@ def test_query_chr() -> None:
     assert isinstance(info.value.__cause__, Big5DecodeError)
 
 
+@pytest.mark.parametrize(
+    'code',
+    [
+        -1,
+        0,
+        0x41,
+        0x7F,
+        0xFF,
+        0x0100,
+        0x4142,
+        0x7F7F,
+        0x10000,
+        0x41424344,
+        0xA140A440,
+    ],
+)
+def test_query_chr_invalid_code(code: int) -> None:
+    with pytest.raises(Big5Exception):
+        big5.query_chr(code)
+
+
+@pytest.mark.parametrize(
+    ('code', 'expected'),
+    [
+        (0xA2CC, '〸'),
+        (0xA2CD, '〹'),
+        (0xA2CE, '〺'),
+        (0xA451, '十'),
+        (0xA4CA, '卅'),
+        (0xA1FE, '／'),
+        (0xA240, '＼'),
+        (0xA241, '∕'),
+        (0xA242, '﹨'),
+    ],
+)
+def test_query_chr_special_mapping(code: int, expected: str) -> None:
+    assert big5.query_chr(code) == expected
+    assert big5.query_code(expected) == code
+
+
 def test_query_category() -> None:
     categories = big5.get_categories()
     assert len(categories) == 3

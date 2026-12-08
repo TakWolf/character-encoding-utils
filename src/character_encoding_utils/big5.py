@@ -124,10 +124,15 @@ def query_code(c: str) -> int:
 
 
 def query_chr(code: int) -> str:
+    if not 0x0100 <= code <= 0xFFFF:
+        raise Big5Exception("'code' must be a two-byte value between 0x0100 and 0xFFFF")
     try:
-        return decode(bytes.fromhex(f'{code:X}'))
+        c = decode(code.to_bytes(2, 'big'))
     except Big5DecodeError as e:
         raise Big5Exception(f"'big5' code 0x{code:04X} is undefined") from e
+    if len(c) != 1:
+        raise Big5Exception(f"'big5' code 0x{code:04X} is undefined")
+    return c
 
 
 def get_categories() -> list[str]:
