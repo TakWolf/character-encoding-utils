@@ -70,10 +70,8 @@ def encode(cs: str) -> bytes:
 def decode(bs: bytes | bytearray) -> str:
     cs = []
     cursor = 0
-    passed = 0
-    while True:
-        if cursor >= len(bs):
-            break
+    while cursor < len(bs):
+        position = cursor
         bc = bytearray([bs[cursor]])
         cursor += 1
 
@@ -105,8 +103,7 @@ def decode(bs: bytes | bytearray) -> str:
                 try:
                     cs.append(bc.decode('big5'))
                 except UnicodeDecodeError as e:
-                    raise Big5DecodeError(bytes(bc), passed, e.reason) from e
-        passed += len(bc)
+                    raise Big5DecodeError(bytes(bc), position, e.reason) from e
     return ''.join(cs)
 
 
