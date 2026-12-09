@@ -116,14 +116,14 @@ def query_code(c: str) -> int:
         raise Big5Exception(f"{ascii(c)} is not a 'big5' character") from e
     if len(bs) == 1:
         raise Big5Exception(f'{ascii(c)} is an ASCII character')
-    return int.from_bytes(bs, 'big')
+    return int.from_bytes(bs)
 
 
 def query_chr(code: int) -> str:
     if not 0x0100 <= code <= 0xFFFF:
         raise Big5Exception("'code' must be a two-byte value between 0x0100 and 0xFFFF")
     try:
-        c = decode(code.to_bytes(2, 'big'))
+        c = decode(code.to_bytes(2))
     except Big5DecodeError as e:
         raise Big5Exception(f"'big5' code 0x{code:04X} is undefined") from e
     if len(c) != 1:
