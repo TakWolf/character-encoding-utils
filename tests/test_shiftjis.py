@@ -1,3 +1,5 @@
+import re
+
 import pytest
 
 from character_encoding_utils import shiftjis
@@ -8,26 +10,26 @@ def test_codec() -> None:
     assert shiftjis.encode('abc日本') == 'abc日本'.encode('shift-jis')
     assert shiftjis.decode(b'abc\x93\xfa\x96\x7b') == b'abc\x93\xfa\x96\x7b'.decode('shift-jis')
 
-    with pytest.raises(ShiftJISEncodeError) as info:
+    with pytest.raises(ShiftJISEncodeError, match=re.escape("'shift-jis' codec can't encode character '\\uac00' in position 3: illegal multibyte sequence")) as info:
         shiftjis.encode('abc가')
     assert info.value.obj == '가'
     assert info.value.position == 3
     assert info.value.reason == 'illegal multibyte sequence'
 
-    with pytest.raises(ShiftJISDecodeError) as info:
+    with pytest.raises(ShiftJISDecodeError, match=re.escape("'shift-jis' codec can't decode byte 0x96 in position 5: incomplete multibyte sequence")) as info:
         shiftjis.decode(b'abc\x93\xfa\x96')
     assert info.value.obj == b'\x96'
     assert info.value.position == 5
     assert info.value.reason == 'incomplete multibyte sequence'
 
-    with pytest.raises(ShiftJISEncodeError) as info:
+    with pytest.raises(ShiftJISEncodeError, match=re.escape("'shift-jis' codec can't encode character '\\u5c' in position 0: in 'shift-jis' the character '\\' is replaced with '¥'")) as info:
         shiftjis.encode('\\')
     assert info.value.obj == '\\'
     assert info.value.position == 0
     assert '\\' in info.value.reason
     assert '¥' in info.value.reason
 
-    with pytest.raises(ShiftJISEncodeError) as info:
+    with pytest.raises(ShiftJISEncodeError, match=re.escape("'shift-jis' codec can't encode character '\\u7e' in position 0: in 'shift-jis' the character '~' is replaced with '‾'")) as info:
         shiftjis.encode('~')
     assert info.value.obj == '~'
     assert info.value.position == 0
@@ -54,7 +56,7 @@ def test_query_category() -> None:
     assert shiftjis.query_category('辻') == 'double-byte-kanji'
     assert shiftjis.query_category('가') is None
 
-    with pytest.raises(ValueError, match='^must be one character$'):
+    with pytest.raises(ValueError, match=re.escape('must be one character')):
         shiftjis.query_category('AB')
 
 

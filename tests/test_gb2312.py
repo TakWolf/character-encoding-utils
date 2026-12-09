@@ -1,3 +1,5 @@
+import re
+
 import pytest
 
 from character_encoding_utils import gb2312
@@ -8,13 +10,13 @@ def test_codec() -> None:
     assert gb2312.encode('abc中国') == 'abc中国'.encode('gb2312')
     assert gb2312.decode(b'abc\xd6\xd0\xb9\xfa') == b'abc\xd6\xd0\xb9\xfa'.decode('gb2312')
 
-    with pytest.raises(GB2312EncodeError) as info:
+    with pytest.raises(GB2312EncodeError, match=re.escape("'gb2312' codec can't encode character '\\uac00' in position 3: illegal multibyte sequence")) as info:
         gb2312.encode('abc가')
     assert info.value.obj == '가'
     assert info.value.position == 3
     assert info.value.reason == 'illegal multibyte sequence'
 
-    with pytest.raises(GB2312DecodeError) as info:
+    with pytest.raises(GB2312DecodeError, match=re.escape("'gb2312' codec can't decode byte 0xb9 in position 5: incomplete multibyte sequence")) as info:
         gb2312.decode(b'abc\xd6\xd0\xb9')
     assert info.value.obj == b'\xb9'
     assert info.value.position == 5
@@ -27,12 +29,13 @@ def test_query_coord() -> None:
     assert gb2312.query_coord('贽') == (74, 62)
     assert gb2312.query_coord('魍') == (87, 45)
 
-    with pytest.raises(GB2312Exception):
+    with pytest.raises(GB2312Exception, match=re.escape('must be one character')):
         gb2312.query_coord('abc')
-    with pytest.raises(GB2312Exception):
+
+    with pytest.raises(GB2312Exception, match=re.escape("'\\u64' is a ascii character")):
         gb2312.query_coord('d')
 
-    with pytest.raises(GB2312Exception) as info:
+    with pytest.raises(GB2312Exception, match=re.escape("'\\uac00' is not a 'gb2312' character")) as info:
         gb2312.query_coord('가')
     assert isinstance(info.value.__cause__, GB2312EncodeError)
 
@@ -44,12 +47,13 @@ def test_query_chr() -> None:
     assert gb2312.query_chr(55, 54) == '字'
     assert gb2312.query_chr(87, 94) == '齄'
 
-    with pytest.raises(GB2312Exception):
+    with pytest.raises(GB2312Exception, match=re.escape("'row' and 'col' must be between 1 and 94")):
         gb2312.query_chr(-1, 50)
-    with pytest.raises(GB2312Exception):
+
+    with pytest.raises(GB2312Exception, match=re.escape("'row' and 'col' must be between 1 and 94")):
         gb2312.query_chr(20, 500)
 
-    with pytest.raises(GB2312Exception) as info:
+    with pytest.raises(GB2312Exception, match=re.escape("'gb2312' coord at (94, 94) is undefined")) as info:
         gb2312.query_chr(94, 94)
     assert isinstance(info.value.__cause__, GB2312DecodeError)
 
@@ -67,7 +71,7 @@ def test_query_category() -> None:
     assert gb2312.query_category('A') is None
     assert gb2312.query_category('가') is None
 
-    with pytest.raises(ValueError, match='^must be one character$'):
+    with pytest.raises(ValueError, match=re.escape('must be one character')):
         gb2312.query_category('AB')
 
 

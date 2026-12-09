@@ -1,3 +1,5 @@
+import re
+
 import pytest
 
 from character_encoding_utils import big5
@@ -8,13 +10,13 @@ def test_codec() -> None:
     assert big5.encode('abc中國') == 'abc中國'.encode('big5')
     assert big5.decode(b'abc\xa4\xa4\xb0\xea') == b'abc\xa4\xa4\xb0\xea'.decode('big5')
 
-    with pytest.raises(Big5EncodeError) as info:
+    with pytest.raises(Big5EncodeError, match=re.escape("'big5' codec can't encode character '\\uac00' in position 3: illegal multibyte sequence")) as info:
         big5.encode('abc가')
     assert info.value.obj == '가'
     assert info.value.position == 3
     assert info.value.reason == 'illegal multibyte sequence'
 
-    with pytest.raises(Big5DecodeError) as info:
+    with pytest.raises(Big5DecodeError, match=re.escape("'big5' codec can't decode byte 0xb0 in position 5: incomplete multibyte sequence")) as info:
         big5.decode(b'abc\xa4\xa4\xb0')
     assert info.value.obj == b'\xb0'
     assert info.value.position == 5
@@ -38,7 +40,7 @@ def test_codec() -> None:
 
     c = '卄'
     assert ord(c) == 0x5344
-    with pytest.raises(Big5EncodeError):
+    with pytest.raises(Big5EncodeError, match=re.escape("'big5' codec can't encode character '\\u5344' in position 0: illegal multibyte sequence")):
         big5.encode(c)
 
     c = '卅'
@@ -70,12 +72,13 @@ def test_query_code() -> None:
     assert big5.query_code('乂') == 0xC940
     assert big5.query_code('綃') == 0xDF60
 
-    with pytest.raises(Big5Exception):
+    with pytest.raises(Big5Exception, match=re.escape('must be one character')):
         big5.query_code('abc')
-    with pytest.raises(Big5Exception):
+
+    with pytest.raises(Big5Exception, match=re.escape("'\\u64' is a ascii character")):
         big5.query_code('d')
 
-    with pytest.raises(Big5Exception) as info:
+    with pytest.raises(Big5Exception, match=re.escape("'\\uac00' is not a 'big5' character")) as info:
         big5.query_code('가')
     assert isinstance(info.value.__cause__, Big5EncodeError)
 
@@ -88,10 +91,11 @@ def test_query_chr() -> None:
     assert big5.query_chr(0xC940) == '乂'
     assert big5.query_chr(0xDF60) == '綃'
 
-    with pytest.raises(Big5Exception) as info:
+    with pytest.raises(Big5Exception, match=re.escape("'big5' code 0xA000 is undefined")) as info:
         big5.query_chr(0xA000)
     assert isinstance(info.value.__cause__, Big5DecodeError)
-    with pytest.raises(Big5Exception) as info:
+
+    with pytest.raises(Big5Exception, match=re.escape("'big5' code 0xFFFF is undefined")) as info:
         big5.query_chr(0xFFFF)
     assert isinstance(info.value.__cause__, Big5DecodeError)
 
@@ -109,7 +113,7 @@ def test_query_category() -> None:
     assert big5.query_category('A') is None
     assert big5.query_category('가') is None
 
-    with pytest.raises(ValueError, match='^must be one character$'):
+    with pytest.raises(ValueError, match=re.escape('must be one character')):
         big5.query_category('AB')
 
 

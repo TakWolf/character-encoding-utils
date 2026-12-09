@@ -1,3 +1,5 @@
+import re
+
 import pytest
 
 from character_encoding_utils import ksx1001
@@ -8,13 +10,13 @@ def test_codec() -> None:
     assert ksx1001.encode('abc가쳰') == 'abc가쳰'.encode('ksx1001')
     assert ksx1001.decode(b'abc\xb0\xa1\xc3\xc8') == b'abc\xb0\xa1\xc3\xc8'.decode('ksx1001')
 
-    with pytest.raises(KSX1001EncodeError) as info:
+    with pytest.raises(KSX1001EncodeError, match=re.escape("'ksx1001' codec can't encode character '\\u1f608' in position 3: illegal multibyte sequence")) as info:
         ksx1001.encode('abc😈')
     assert info.value.obj == '😈'
     assert info.value.position == 3
     assert info.value.reason == 'illegal multibyte sequence'
 
-    with pytest.raises(KSX1001DecodeError) as info:
+    with pytest.raises(KSX1001DecodeError, match=re.escape("'ksx1001' codec can't decode byte 0xc3 in position 5: incomplete multibyte sequence")) as info:
         ksx1001.decode(b'abc\xb0\xa1\xc3')
     assert info.value.obj == b'\xc3'
     assert info.value.position == 5
@@ -35,12 +37,13 @@ def test_query_coord() -> None:
     assert ksx1001.query_coord('紺') == (42, 90)
     assert ksx1001.query_coord('絿') == (47, 29)
 
-    with pytest.raises(KSX1001Exception):
+    with pytest.raises(KSX1001Exception, match=re.escape('must be one character')):
         ksx1001.query_coord('abc')
-    with pytest.raises(KSX1001Exception):
+
+    with pytest.raises(KSX1001Exception, match=re.escape("'\\u64' is a ascii character")):
         ksx1001.query_coord('d')
 
-    with pytest.raises(KSX1001Exception) as info:
+    with pytest.raises(KSX1001Exception, match=re.escape("'\\u1f608' is not a 'ksx1001' character")) as info:
         ksx1001.query_coord('😈')
     assert isinstance(info.value.__cause__, KSX1001EncodeError)
 
@@ -52,12 +55,13 @@ def test_query_chr() -> None:
     assert ksx1001.query_chr(50, 54) == '壟'
     assert ksx1001.query_chr(93, 94) == '詰'
 
-    with pytest.raises(KSX1001Exception):
+    with pytest.raises(KSX1001Exception, match=re.escape("'row' and 'col' must be between 1 and 94")):
         ksx1001.query_chr(-1, 50)
-    with pytest.raises(KSX1001Exception):
+
+    with pytest.raises(KSX1001Exception, match=re.escape("'row' and 'col' must be between 1 and 94")):
         ksx1001.query_chr(20, 500)
 
-    with pytest.raises(KSX1001Exception) as info:
+    with pytest.raises(KSX1001Exception, match=re.escape("'ksx1001' coord at (94, 94) is undefined")) as info:
         ksx1001.query_chr(94, 94)
     assert isinstance(info.value.__cause__, KSX1001DecodeError)
 
@@ -75,7 +79,7 @@ def test_query_category() -> None:
     assert ksx1001.query_category('A') is None
     assert ksx1001.query_category('😈') is None
 
-    with pytest.raises(ValueError, match='^must be one character$'):
+    with pytest.raises(ValueError, match=re.escape('must be one character')):
         ksx1001.query_category('AB')
 
 

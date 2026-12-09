@@ -102,11 +102,11 @@ def query_coord(c: str) -> tuple[int, int]:
 
 def query_chr(row: int, col: int) -> str:
     if row < 1 or row > 94 or col < 1 or col > 94:
-        raise KSX1001Exception(f"'row' and 'col' must between 1 and 94")
+        raise KSX1001Exception("'row' and 'col' must be between 1 and 94")
     try:
         return decode(bytes([row + _EUC_OFFSET, col + _EUC_OFFSET]))
     except KSX1001DecodeError as e:
-        raise KSX1001Exception(f"'ksx1001' coord at ({row}, {col}) is undefined'") from e
+        raise KSX1001Exception(f"'ksx1001' coord at ({row}, {col}) is undefined") from e
 
 
 def get_categories() -> list[str]:

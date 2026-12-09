@@ -41,9 +41,9 @@ def encode(cs: str) -> bytes:
     for position, c in enumerate(cs):
         match c:
             case '\\':
-                raise ShiftJISEncodeError(c, position, f"in 'shift-jis' the character '\\' is replaced with '¥'")
+                raise ShiftJISEncodeError(c, position, "in 'shift-jis' the character '\\' is replaced with '¥'")
             case '~':
-                raise ShiftJISEncodeError(c, position, f"in 'shift-jis' the character '~' is replaced with '‾'")
+                raise ShiftJISEncodeError(c, position, "in 'shift-jis' the character '~' is replaced with '‾'")
             case _:
                 try:
                     bs.extend(c.encode('shift-jis'))
